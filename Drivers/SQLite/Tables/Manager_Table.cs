@@ -15,13 +15,6 @@ public class Manager_Table : IManager
         );
         """;
 
-    private readonly SqliteExecutor<Manager> _executor;
-
-    public Manager_Table(SqliteExecutor<Manager> executor)
-    {
-        _executor = executor ?? throw new ArgumentNullException(nameof(executor));
-    }
-
     public List<Manager> Get() => throw new NotImplementedException();
     public Manager? Get(int id) => throw new NotImplementedException();
     public void Post(Manager item) => throw new NotImplementedException();

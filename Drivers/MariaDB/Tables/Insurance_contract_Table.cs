@@ -29,13 +29,6 @@ public class Insurance_contract_Table : IInsurance_contract
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         """;
 
-    private readonly MariaDbExecutor<Insurance_contract> _executor;
-
-    public Insurance_contract_Table(MariaDbExecutor<Insurance_contract> executor)
-    {
-        _executor = executor ?? throw new ArgumentNullException(nameof(executor));
-    }
-
     public List<Insurance_contract> Get() => throw new NotImplementedException();
     public Insurance_contract? Get(int id) => throw new NotImplementedException();
     public void Post(Insurance_contract item) => throw new NotImplementedException();

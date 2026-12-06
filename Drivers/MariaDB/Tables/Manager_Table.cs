@@ -15,13 +15,6 @@ public class Manager_Table : IManager
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         """;
 
-    private readonly MariaDbExecutor<Manager> _executor;
-
-    public Manager_Table(MariaDbExecutor<Manager> executor)
-    {
-        _executor = executor ?? throw new ArgumentNullException(nameof(executor));
-    }
-
     public List<Manager> Get() => throw new NotImplementedException();
     public Manager? Get(int id) => throw new NotImplementedException();
     public void Post(Manager item) => throw new NotImplementedException();

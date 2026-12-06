@@ -18,13 +18,6 @@ public class Client_Table : IClient
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         """;
 
-    private readonly MariaDbExecutor<Client> _executor;
-
-    public Client_Table(MariaDbExecutor<Client> executor)
-    {
-        _executor = executor ?? throw new ArgumentNullException(nameof(executor));
-    }
-
     public List<Client> Get() => throw new NotImplementedException();
     public Client? Get(int id) => throw new NotImplementedException();
     public void Post(Client item) => throw new NotImplementedException();

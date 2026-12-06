@@ -18,13 +18,6 @@ public class Client_Table : IClient
         );
         """;
 
-    private readonly SqliteExecutor<Client> _executor;
-
-    public Client_Table(SqliteExecutor<Client> executor)
-    {
-        _executor = executor ?? throw new ArgumentNullException(nameof(executor));
-    }
-
     public List<Client> Get() => throw new NotImplementedException();
     public Client? Get(int id) => throw new NotImplementedException();
     public void Post(Client item) => throw new NotImplementedException();

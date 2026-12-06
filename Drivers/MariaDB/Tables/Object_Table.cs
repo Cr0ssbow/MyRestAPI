@@ -19,13 +19,6 @@ public class Object_Table : IObject
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         """;
 
-    private readonly MariaDbExecutor<Object> _executor;
-
-    public Object_Table(MariaDbExecutor<Object> executor)
-    {
-        _executor = executor ?? throw new ArgumentNullException(nameof(executor));
-    }
-
     public List<Object> Get() => throw new NotImplementedException();
     public Object? Get(int id) => throw new NotImplementedException();
     public void Post(Object item) => throw new NotImplementedException();

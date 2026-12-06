@@ -1,6 +1,6 @@
 namespace MyRestAPI.Common.DB.IDBUnits;
 
-public interface IDatabase : IDisposable
+public interface IDatabase
 {
     IClient Clients { get; }
     IManager Managers { get; }
@@ -8,14 +8,4 @@ public interface IDatabase : IDisposable
     IObject Objects { get; }
     IType_of_insurance InsuranceTypes { get; }
     IType_of_object ObjectTypes { get; }
-    IDBUnits Units { get; }
-
-    // Проверка доступности подключения к базе данных
-    bool TestConnection();
-
-    // Инициализация структуры таблиц базы данных
-    void Initialize();
-
-    // Остановка очереди записи и освобождение ресурсов
-    void Release();
 }

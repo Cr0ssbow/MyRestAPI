@@ -18,13 +18,6 @@ public class Object_Table : IObject
         );
         """;
 
-    private readonly SqliteExecutor<Object> _executor;
-
-    public Object_Table(SqliteExecutor<Object> executor)
-    {
-        _executor = executor ?? throw new ArgumentNullException(nameof(executor));
-    }
-
     public List<Object> Get() => throw new NotImplementedException();
     public Object? Get(int id) => throw new NotImplementedException();
     public void Post(Object item) => throw new NotImplementedException();

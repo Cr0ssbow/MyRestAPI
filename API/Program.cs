@@ -1,3 +1,4 @@
+using MyRestAPI.Common;
 using MyRestAPI.Common.DB.IDBUnits;
 using MyRestAPI.Drivers.SQLite;
 
@@ -7,17 +8,10 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-// Регистрация SqliteDatabase как Singleton (единый Mutex для всех операций SQLite)
-var database = new SqliteDatabase();
+var database = new SqliteDatabase(new DBConfig { Database = "insurance.db" });
 builder.Services.AddSingleton<IDatabase>(database);
 
 var app = builder.Build();
-
-// Явный вызов Release при остановке приложения
-app.Lifetime.ApplicationStopping.Register(() =>
-{
-    database.Release();
-});
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -45,9 +39,6 @@ app.MapGet("/weatherforecast", () =>
     return forecast;
 })
 .WithName("GetWeatherForecast");
-
-// Инициализация структуры базы данных до приёма HTTP-запросов
-database.Initialize();
 
 app.Run();
 
