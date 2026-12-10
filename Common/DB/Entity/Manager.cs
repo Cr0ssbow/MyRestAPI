@@ -5,10 +5,10 @@ namespace MyRestAPI.Common.DB.Entity;
 public class Manager
 {
     private string full_Manager_Name = string.Empty;
-    private const string full_Manager_NamePattern = @"^[А-Яа-я\- ]{5,150}$";
+    private const string full_Manager_NamePattern = @"^[А-Яа-яЁё\- ]{5,150}$";
 
     private string post = string.Empty;
-    private const string postPattern = @"^[А-Яа-я\- ]{3,50}$";
+    private const string postPattern = @"^[А-Яа-яЁё\- ]{3,50}$";
 
     private string phone_number = string.Empty;
     private const string phone_numberPattern = @"^\+?\d{10,15}$";

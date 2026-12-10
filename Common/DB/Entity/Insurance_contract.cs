@@ -27,7 +27,14 @@ public class Insurance_contract
     private const string coverage_amountPattern = @"^[1-9]\d{0,8}$";
 
     private string status = string.Empty;
+    public const string ActiveStatus = "Активен";
     private const string statusPattern = "^(Активен|Завершён|Расторгнут)$";
+
+    public static void ValidateStatus(string status)
+    {
+        if (string.IsNullOrEmpty(status) || !new Regex(statusPattern).IsMatch(status))
+            throw new ArgumentException("Not valid status");
+    }
 
     public int Contract_id { get; set; }
 
@@ -142,10 +149,8 @@ public class Insurance_contract
         get { return status; }
         set
         {
-            if (new Regex(statusPattern).IsMatch(value))
-                status = value;
-            else
-                throw new ArgumentException("Not valid status");
+            ValidateStatus(value);
+            status = value;
         }
     }
 }

@@ -8,10 +8,10 @@ public class Object
     private const string type_of_object_idPattern = @"^[1-9]\d{0,8}$";
 
     private string title = string.Empty;
-    private const string titlePattern = @"^[А-Яа-яA-Za-z0-9\-.,№ ]{2,100}$";
+    private const string titlePattern = @"^[А-Яа-яЁёA-Za-z0-9\-.,№ ]{2,100}$";
 
     private string identifier = string.Empty;
-    private const string identifierPattern = @"^[A-Za-zА-Яа-я0-9\-/: ]{3,50}$";
+    private const string identifierPattern = @"^[A-Za-zА-Яа-яЁё0-9\-/: ]{3,50}$";
 
     private string description = string.Empty;
     private const string descriptionPattern = @"^[\s\S]{0,500}$";

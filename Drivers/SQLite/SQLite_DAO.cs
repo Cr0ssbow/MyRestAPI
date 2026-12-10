@@ -35,7 +35,8 @@ class DAO
         var connectionBuilder = new SqliteConnectionStringBuilder
         {
             DataSource = config.Database ?? string.Empty,
-            Mode = SqliteOpenMode.ReadWriteCreate
+            Mode = SqliteOpenMode.ReadWriteCreate,
+            ForeignKeys = true
         };
 
         dbConnection = new SqliteConnection(connectionBuilder.ConnectionString);
@@ -64,7 +65,7 @@ class DAO
     public List<T> GetList<T>(string sqlQuery, Func<SqliteDataReader, T> rowToObject, List<SqliteParameter>? sqlParameters = null)
     {
         var resultList = new List<T>();
-        SqliteCommand command = CreateCommand(sqlQuery, sqlParameters);
+        using SqliteCommand command = CreateCommand(sqlQuery, sqlParameters);
 
         dbMutex.WaitOne();
         try
@@ -90,7 +91,7 @@ class DAO
     // Выполняет SELECT и возвращает первую строку как объект (класс) или null, если строк нет.
     public T? GetObject<T>(string sqlQuery, Func<SqliteDataReader, T> rowToObject, List<SqliteParameter>? sqlParameters = null) where T : class
     {
-        SqliteCommand command = CreateCommand(sqlQuery, sqlParameters);
+        using SqliteCommand command = CreateCommand(sqlQuery, sqlParameters);
 
         dbMutex.WaitOne();
         try
@@ -118,7 +119,7 @@ class DAO
     {
         T? resultValue = null;
         object? valueFromDb = null;
-        SqliteCommand command = CreateCommand(sqlQuery, sqlParameters);
+        using SqliteCommand command = CreateCommand(sqlQuery, sqlParameters);
 
         dbMutex.WaitOne();
         try
@@ -143,7 +144,7 @@ class DAO
     // Выполняет INSERT, UPDATE, DELETE, CREATE TABLE и другие запросы без результата.
     public void ExecuteCommand(string sqlQuery, List<SqliteParameter>? sqlParameters = null)
     {
-        SqliteCommand command = CreateCommand(sqlQuery, sqlParameters);
+        using SqliteCommand command = CreateCommand(sqlQuery, sqlParameters);
 
         dbMutex.WaitOne();
         try

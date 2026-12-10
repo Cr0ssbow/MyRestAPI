@@ -5,7 +5,7 @@ namespace MyRestAPI.Common.DB.Entity;
 public class Client
 {
     private string fullName = string.Empty;
-    private const string fullNamePattern = @"^[А-Яа-я\- ]{5,150}$";
+    private const string fullNamePattern = @"^[А-Яа-яЁё\- ]{5,150}$";
 
     private string passportSeries = string.Empty;
     private const string passportSeriesPattern = @"^\d{4}$";
