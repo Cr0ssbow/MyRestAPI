@@ -34,7 +34,7 @@ public class MariaDbDatabase : IDatabase
 
         foreach (var sql in createScripts)
         {
-            DAO.Instance.ExecuteNonQuery(sql);
+            DAO.Instance.ExecuteCommand(sql);
         }
     }
 }

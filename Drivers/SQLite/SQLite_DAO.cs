@@ -61,7 +61,7 @@ class DAO
 
     // Выполняет SELECT и возвращает список объектов.
     // Функция rowToObject превращает одну строку из БД в один объект.
-    public List<T> ExecuteReader<T>(string sqlQuery, Func<SqliteDataReader, T> rowToObject, List<SqliteParameter>? sqlParameters = null)
+    public List<T> GetList<T>(string sqlQuery, Func<SqliteDataReader, T> rowToObject, List<SqliteParameter>? sqlParameters = null)
     {
         var resultList = new List<T>();
         SqliteCommand command = CreateCommand(sqlQuery, sqlParameters);
@@ -88,7 +88,7 @@ class DAO
     }
 
     // Выполняет SELECT и возвращает первую строку как объект (класс) или null, если строк нет.
-    public T? ReadSingle<T>(string sqlQuery, Func<SqliteDataReader, T> rowToObject, List<SqliteParameter>? sqlParameters = null) where T : class
+    public T? GetObject<T>(string sqlQuery, Func<SqliteDataReader, T> rowToObject, List<SqliteParameter>? sqlParameters = null) where T : class
     {
         SqliteCommand command = CreateCommand(sqlQuery, sqlParameters);
 
@@ -114,7 +114,7 @@ class DAO
     }
 
     // Выполняет запрос и возвращает одно значение (число, дату и т.д.) или null.
-    public Nullable<T> ReadSingle<T>(string sqlQuery, List<SqliteParameter>? sqlParameters = null) where T : struct
+    public T? GetValue<T>(string sqlQuery, List<SqliteParameter>? sqlParameters = null) where T : struct
     {
         T? resultValue = null;
         object? valueFromDb = null;
@@ -141,7 +141,7 @@ class DAO
     }
 
     // Выполняет INSERT, UPDATE, DELETE, CREATE TABLE и другие запросы без результата.
-    public void ExecuteNonQuery(string sqlQuery, List<SqliteParameter>? sqlParameters = null)
+    public void ExecuteCommand(string sqlQuery, List<SqliteParameter>? sqlParameters = null)
     {
         SqliteCommand command = CreateCommand(sqlQuery, sqlParameters);
 

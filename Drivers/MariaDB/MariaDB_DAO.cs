@@ -62,7 +62,7 @@ class DAO
 
     // Выполняет SELECT и возвращает список объектов.
     // Функция rowToObject превращает одну строку из БД в один объект.
-    public List<T> ExecuteReader<T>(string sqlQuery, Func<MySqlDataReader, T> rowToObject, List<MySqlParameter>? sqlParameters = null)
+    public List<T> GetList<T>(string sqlQuery, Func<MySqlDataReader, T> rowToObject, List<MySqlParameter>? sqlParameters = null)
     {
         var resultList = new List<T>();
 
@@ -83,7 +83,7 @@ class DAO
     }
 
     // Выполняет SELECT и возвращает первую строку как объект (класс) или null, если строк нет.
-    public T? ReadSingle<T>(string sqlQuery, Func<MySqlDataReader, T> rowToObject, List<MySqlParameter>? sqlParameters = null) where T : class
+    public T? GetObject<T>(string sqlQuery, Func<MySqlDataReader, T> rowToObject, List<MySqlParameter>? sqlParameters = null) where T : class
     {
         using (var dbConnection = new MySqlConnection(connectionString))
         {
@@ -102,7 +102,7 @@ class DAO
     }
 
     // Выполняет запрос и возвращает одно значение (число, дату и т.д.) или null.
-    public Nullable<T> ReadSingle<T>(string sqlQuery, List<MySqlParameter>? sqlParameters = null) where T : struct
+    public T? GetValue<T>(string sqlQuery, List<MySqlParameter>? sqlParameters = null) where T : struct
     {
         object? valueFromDb;
 
@@ -124,7 +124,7 @@ class DAO
     }
 
     // Выполняет INSERT, UPDATE, DELETE, CREATE TABLE и другие запросы без результата.
-    public void ExecuteNonQuery(string sqlQuery, List<MySqlParameter>? sqlParameters = null)
+    public void ExecuteCommand(string sqlQuery, List<MySqlParameter>? sqlParameters = null)
     {
         using (var dbConnection = new MySqlConnection(connectionString))
         {
