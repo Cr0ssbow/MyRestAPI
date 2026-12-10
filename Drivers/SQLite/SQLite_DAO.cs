@@ -10,7 +10,7 @@ class DAO
     private SqliteConnection dbConnection;
     private Mutex dbMutex;
 
-    // Создаёт единственный экземпляр DAO. Вызывается один раз при запуске.
+    // Создаёт единственный экземпляр DAO. Вызывается один раз при запуске. Singleton
     public static void Initialize(DBConfig config)
     {
         _instance = new DAO(config);
