@@ -162,31 +162,33 @@ public class Insurance_contract_Table : IInsurance_contract
             [new SqliteParameter("@status", status)]);
     }
 
-    public void UpdateStatus(int id, string newStatus)
-    {
-        Insurance_contract.ValidateStatus(newStatus);
-
+    public void UpdateStatus(int id, string newStatus) =>
         DAO.Instance.ExecuteCommand(
             "UPDATE Insurance_contract SET Status = @status WHERE Contract_id = @id",
             [
                 new SqliteParameter("@status", newStatus),
                 new SqliteParameter("@id", id)
             ]);
-    }
 
-    public List<Insurance_contract> GetDealsReport(DateTime fromDate, DateTime toDate, int? managerId = null, string? status = null)
+    public List<Insurance_contract> GetByConclusionDateRange(DateTime from, DateTime toExclusive, int? managerId = null, string? status = null) =>
+        QueryByDateRange("Date_of_conclusion", from, toExclusive, managerId, status);
+
+    public List<Insurance_contract> GetByEndDateRange(DateTime from, DateTime toExclusive, string? status = null) =>
+        QueryByDateRange("End_contract_date", from, toExclusive, status: status);
+
+    private static List<Insurance_contract> QueryByDateRange(
+        string dateColumn,
+        DateTime from,
+        DateTime toExclusive,
+        int? managerId = null,
+        string? status = null)
     {
-        if (fromDate.Date > toDate.Date)
-        {
-            throw new ArgumentException("Дата начала периода не может быть позже даты окончания.", nameof(fromDate));
-        }
-
         var sql = new StringBuilder(
-            $"SELECT {SelectColumns} FROM Insurance_contract WHERE Date_of_conclusion >= @fromDate AND Date_of_conclusion < @toDateExclusive");
+            $"SELECT {SelectColumns} FROM Insurance_contract WHERE {dateColumn} >= @from AND {dateColumn} < @toExclusive");
         var parameters = new List<SqliteParameter>
         {
-            new("@fromDate", FormatDateTime(fromDate.Date)),
-            new("@toDateExclusive", FormatDateTime(toDate.Date.AddDays(1)))
+            new("@from", FormatDateTime(from)),
+            new("@toExclusive", FormatDateTime(toExclusive))
         };
 
         if (managerId.HasValue)
@@ -197,39 +199,11 @@ public class Insurance_contract_Table : IInsurance_contract
 
         if (!string.IsNullOrWhiteSpace(status))
         {
-            Insurance_contract.ValidateStatus(status);
             sql.Append(" AND Status = @status");
             parameters.Add(new SqliteParameter("@status", status));
         }
 
-        sql.Append(" ORDER BY Date_of_conclusion, Contract_id");
+        sql.Append($" ORDER BY {dateColumn}, Contract_id");
         return DAO.Instance.GetList(sql.ToString(), MapRow, parameters);
-    }
-
-    public List<Insurance_contract> GetExpiringContracts(int days)
-    {
-        if (days < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(days), "Количество дней не может быть отрицательным.");
-        }
-
-        DateTime todayStart = DateTime.Today;
-        DateTime limitExclusive = todayStart.AddDays(days + 1);
-
-        return DAO.Instance.GetList(
-            $"""
-            SELECT {SelectColumns}
-            FROM Insurance_contract
-            WHERE Status = @activeStatus
-              AND End_contract_date >= @todayStart
-              AND End_contract_date < @limitExclusive
-            ORDER BY End_contract_date, Contract_id
-            """,
-            MapRow,
-            [
-                new SqliteParameter("@activeStatus", Insurance_contract.ActiveStatus),
-                new SqliteParameter("@todayStart", FormatDateTime(todayStart)),
-                new SqliteParameter("@limitExclusive", FormatDateTime(limitExclusive))
-            ]);
     }
 }

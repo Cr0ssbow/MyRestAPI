@@ -16,9 +16,9 @@ public interface IInsurance_contract
 
     List<Insurance_contract> GetByStatus(string status); // Фильтрация договоров по статусу Активен, Завершён, Расторгнут
 
-    void UpdateStatus(int id, string newStatus); // Быстрое изменение статуса договора завершение или расторжение
+    void UpdateStatus(int id, string newStatus); // Быстрое изменение статуса договора
 
-    List<Insurance_contract> GetDealsReport(DateTime fromDate, DateTime toDate, int? managerId = null, string? status = null); // Отчет О совершенных сделках: реестр сделок за выбранный период по менеджерам и статусам
+    List<Insurance_contract> GetByConclusionDateRange(DateTime from, DateTime toExclusive, int? managerId = null, string? status = null); // Выборка договоров по дате заключения [from; toExclusive) с фильтрами
 
-    List<Insurance_contract> GetExpiringContracts(int days); // Контроль сроков действия список страховок, истекающих в ближайшие ? дней
+    List<Insurance_contract> GetByEndDateRange(DateTime from, DateTime toExclusive, string? status = null); // Выборка договоров по дате окончания [from; toExclusive) с фильтром по статусу
 }
