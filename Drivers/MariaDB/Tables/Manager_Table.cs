@@ -4,8 +4,10 @@ using MySqlConnector;
 
 namespace MyRestAPI.Drivers.MariaDB.Tables;
 
+// Реализация таблицы Manager (менеджеры/сотрудники) для MariaDB
 public class Manager_Table : IManager
 {
+    // SQL-скрипт создания таблицы при первом запуске драйвера
     internal const string CreateSql = """
         CREATE TABLE IF NOT EXISTS Manager (
             Manager_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -16,8 +18,10 @@ public class Manager_Table : IManager
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         """;
 
+    // Список выбираемых столбцов (порядок совпадает с индексами в MapRow)
     private const string SelectColumns = "Manager_id, Full_Manager_Name, Post, Phone_number, Email";
 
+    // Преобразует текущую строку результата запроса в доменный объект Manager
     private static Manager MapRow(MySqlDataReader reader) => new()
     {
         Manager_id = reader.GetInt32(0),
@@ -27,6 +31,7 @@ public class Manager_Table : IManager
         Email = reader.GetString(4)
     };
 
+    // Собирает SQL-параметры из свойств менеджера; для UPDATE дополнительно добавляется @id
     private static List<MySqlParameter> BuildParameters(Manager item, int? id = null)
     {
         var parameters = new List<MySqlParameter>
@@ -45,15 +50,18 @@ public class Manager_Table : IManager
         return parameters;
     }
 
+    // Возвращает всех менеджеров, отсортированных по ID
     public List<Manager> Get() =>
         DAO.Instance.GetList($"SELECT {SelectColumns} FROM Manager ORDER BY Manager_id", MapRow);
 
+    // Возвращает менеджера по ID или null, если запись не найдена
     public Manager? Get(int id) =>
         DAO.Instance.GetObject(
             $"SELECT {SelectColumns} FROM Manager WHERE Manager_id = @id",
             MapRow,
             [new MySqlParameter("@id", id)]);
 
+    // Добавляет нового менеджера и записывает присвоенный БД ID обратно в item.Manager_id
     public void Post(Manager item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -72,6 +80,7 @@ public class Manager_Table : IManager
         }
     }
 
+    // Полностью обновляет данные менеджера с указанным ID
     public void Put(int id, Manager item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -88,11 +97,13 @@ public class Manager_Table : IManager
             BuildParameters(item, id));
     }
 
+    // Удаляет менеджера по ID (при наличии связанных договоров сработает ON DELETE RESTRICT)
     public void Delete(int id) =>
         DAO.Instance.ExecuteCommand(
             "DELETE FROM Manager WHERE Manager_id = @id",
             [new MySqlParameter("@id", id)]);
 
+    // Ищет менеджера по email; при пустой строке возвращает null без запроса к БД
     public Manager? GetByEmail(string email)
     {
         if (string.IsNullOrWhiteSpace(email))
@@ -106,6 +117,7 @@ public class Manager_Table : IManager
             [new MySqlParameter("@email", email)]);
     }
 
+    // Выбирает менеджеров с указанной должностью; при пустой строке возвращает пустой список
     public List<Manager> GetByPost(string post)
     {
         if (string.IsNullOrWhiteSpace(post))

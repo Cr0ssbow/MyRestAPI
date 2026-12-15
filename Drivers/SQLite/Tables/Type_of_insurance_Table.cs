@@ -4,8 +4,10 @@ using MyRestAPI.Common.DB.IDBUnits;
 
 namespace MyRestAPI.Drivers.SQLite.Tables;
 
+// Реализация таблицы Type_of_insurance (виды и тарифы страхования) для SQLite
 public class Type_of_insurance_Table : IType_of_insurance
 {
+    // SQL-скрипт создания таблицы при первом запуске драйвера
     internal const string CreateSql = """
         CREATE TABLE IF NOT EXISTS Type_of_insurance (
             Type_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -16,8 +18,10 @@ public class Type_of_insurance_Table : IType_of_insurance
         );
         """;
 
+    // Список выбираемых столбцов (порядок совпадает с индексами в MapRow)
     private const string SelectColumns = "Type_id, Name, Description, Price, Insurance_month";
 
+    // Преобразует текущую строку результата запроса в доменный объект Type_of_insurance
     private static Type_of_insurance MapRow(SqliteDataReader reader) => new()
     {
         Type_id = reader.GetInt32(0),
@@ -27,6 +31,7 @@ public class Type_of_insurance_Table : IType_of_insurance
         Insurance_month = reader.GetInt32(4)
     };
 
+    // Собирает SQL-параметры из свойств тарифа; для UPDATE дополнительно добавляется @id
     private static List<SqliteParameter> BuildParameters(Type_of_insurance item, int? id = null)
     {
         var parameters = new List<SqliteParameter>
@@ -45,15 +50,18 @@ public class Type_of_insurance_Table : IType_of_insurance
         return parameters;
     }
 
+    // Возвращает все виды страхования, отсортированные по ID
     public List<Type_of_insurance> Get() =>
         DAO.Instance.GetList($"SELECT {SelectColumns} FROM Type_of_insurance ORDER BY Type_id", MapRow);
 
+    // Возвращает вид страхования по ID или null, если запись не найдена
     public Type_of_insurance? Get(int id) =>
         DAO.Instance.GetObject(
             $"SELECT {SelectColumns} FROM Type_of_insurance WHERE Type_id = @id",
             MapRow,
             [new SqliteParameter("@id", id)]);
 
+    // Добавляет новый вид страхования и записывает присвоенный БД ID обратно в item.Type_id
     public void Post(Type_of_insurance item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -72,6 +80,7 @@ public class Type_of_insurance_Table : IType_of_insurance
         }
     }
 
+    // Полностью обновляет поля вида страхования с указанным ID
     public void Put(int id, Type_of_insurance item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -88,6 +97,7 @@ public class Type_of_insurance_Table : IType_of_insurance
             BuildParameters(item, id));
     }
 
+    // Удаляет вид страхования по ID (при наличии договоров сработает ON DELETE RESTRICT)
     public void Delete(int id) =>
         DAO.Instance.ExecuteCommand(
             "DELETE FROM Type_of_insurance WHERE Type_id = @id",

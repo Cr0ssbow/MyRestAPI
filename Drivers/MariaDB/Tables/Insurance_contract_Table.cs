@@ -5,8 +5,10 @@ using MySqlConnector;
 
 namespace MyRestAPI.Drivers.MariaDB.Tables;
 
+// Реализация таблицы Insurance_contract (страховые договоры) для MariaDB
 public class Insurance_contract_Table : IInsurance_contract
 {
+    // SQL-скрипт создания таблицы с внешними ключами на клиента, тариф, объект и менеджера
     internal const string CreateSql = """
         CREATE TABLE IF NOT EXISTS Insurance_contract (
             Contract_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -31,9 +33,11 @@ public class Insurance_contract_Table : IInsurance_contract
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         """;
 
+    // Список выбираемых столбцов (порядок совпадает с индексами в MapRow)
     private const string SelectColumns =
         "Contract_id, Client_id, Type_id, Object_id, Manager_id, Date_of_conclusion, Start_contract_date, End_contract_date, Policy_cost, Coverage_amount, Status";
 
+    // Преобразует текущую строку результата запроса в доменный объект Insurance_contract
     private static Insurance_contract MapRow(MySqlDataReader reader) => new()
     {
         Contract_id = reader.GetInt32(0),
@@ -50,6 +54,7 @@ public class Insurance_contract_Table : IInsurance_contract
         Status = reader.GetString(10)
     };
 
+    // Собирает SQL-параметры из свойств договора; для UPDATE дополнительно добавляется @id
     private static List<MySqlParameter> BuildParameters(Insurance_contract item, int? id = null)
     {
         var parameters = new List<MySqlParameter>
@@ -74,15 +79,18 @@ public class Insurance_contract_Table : IInsurance_contract
         return parameters;
     }
 
+    // Возвращает все страховые договоры, отсортированные по ID
     public List<Insurance_contract> Get() =>
         DAO.Instance.GetList($"SELECT {SelectColumns} FROM Insurance_contract ORDER BY Contract_id", MapRow);
 
+    // Возвращает страховой договор по ID или null, если запись не найдена
     public Insurance_contract? Get(int id) =>
         DAO.Instance.GetObject(
             $"SELECT {SelectColumns} FROM Insurance_contract WHERE Contract_id = @id",
             MapRow,
             [new MySqlParameter("@id", id)]);
 
+    // Добавляет новый страховой договор и записывает присвоенный БД ID обратно в item.Contract_id
     public void Post(Insurance_contract item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -107,6 +115,7 @@ public class Insurance_contract_Table : IInsurance_contract
         }
     }
 
+    // Полностью обновляет данные страхового договора с указанным ID
     public void Put(int id, Insurance_contract item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -129,23 +138,27 @@ public class Insurance_contract_Table : IInsurance_contract
             BuildParameters(item, id));
     }
 
+    // Удаляет страховой договор по ID
     public void Delete(int id) =>
         DAO.Instance.ExecuteCommand(
             "DELETE FROM Insurance_contract WHERE Contract_id = @id",
             [new MySqlParameter("@id", id)]);
 
+    // Возвращает все договоры указанного клиента, отсортированные по Contract_id
     public List<Insurance_contract> GetByClientId(int clientId) =>
         DAO.Instance.GetList(
             $"SELECT {SelectColumns} FROM Insurance_contract WHERE Client_id = @clientId ORDER BY Contract_id",
             MapRow,
             [new MySqlParameter("@clientId", clientId)]);
 
+    // Возвращает все договоры, оформленные указанным менеджером, с сортировкой по Contract_id
     public List<Insurance_contract> GetByManagerId(int managerId) =>
         DAO.Instance.GetList(
             $"SELECT {SelectColumns} FROM Insurance_contract WHERE Manager_id = @managerId ORDER BY Contract_id",
             MapRow,
             [new MySqlParameter("@managerId", managerId)]);
 
+    // Фильтрует договоры по статусу; при пустой строке возвращает пустой список без запроса к БД
     public List<Insurance_contract> GetByStatus(string status)
     {
         if (string.IsNullOrWhiteSpace(status))
@@ -159,6 +172,7 @@ public class Insurance_contract_Table : IInsurance_contract
             [new MySqlParameter("@status", status)]);
     }
 
+    // Точечно обновляет статус договора без перезаписи остальных полей (валидация статуса выполняется на уровне модели/API)
     public void UpdateStatus(int id, string newStatus) =>
         DAO.Instance.ExecuteCommand(
             "UPDATE Insurance_contract SET Status = @status WHERE Contract_id = @id",
@@ -167,12 +181,16 @@ public class Insurance_contract_Table : IInsurance_contract
                 new MySqlParameter("@id", id)
             ]);
 
+    // Выбирает договоры по дате заключения в интервале [from; toExclusive) с опциональными фильтрами по менеджеру и статусу
     public List<Insurance_contract> GetByConclusionDateRange(DateTime from, DateTime toExclusive, int? managerId = null, string? status = null) =>
         QueryByDateRange("Date_of_conclusion", from, toExclusive, managerId, status);
 
+    // Выбирает договоры по дате окончания в интервале [from; toExclusive) с опциональным фильтром по статусу
     public List<Insurance_contract> GetByEndDateRange(DateTime from, DateTime toExclusive, string? status = null) =>
         QueryByDateRange("End_contract_date", from, toExclusive, status: status);
 
+    // Общий запрос выборки по полуоткрытому диапазону дат [from; toExclusive) для указанного столбца
+    // Параметр dateColumn передаётся только из внутренних методов класса
     private static List<Insurance_contract> QueryByDateRange(
         string dateColumn,
         DateTime from,

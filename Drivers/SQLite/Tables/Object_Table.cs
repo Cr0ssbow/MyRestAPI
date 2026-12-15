@@ -4,8 +4,10 @@ using Object = MyRestAPI.Common.DB.Entity.Object;
 
 namespace MyRestAPI.Drivers.SQLite.Tables;
 
+// Реализация таблицы Object (объекты страхования) для SQLite
 public class Object_Table : IObject
 {
+    // SQL-скрипт создания таблицы с внешним ключом на Type_of_object (ON DELETE RESTRICT)
     internal const string CreateSql = """
         CREATE TABLE IF NOT EXISTS Object (
             Object_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -18,9 +20,11 @@ public class Object_Table : IObject
         );
         """;
 
+    // Список выбираемых столбцов (порядок совпадает с индексами в MapRow)
     private const string SelectColumns =
         "Object_id, Type_of_object_id, Title, Identifier, Description, Estimated_value";
 
+    // Преобразует текущую строку результата запроса в доменный объект Object
     private static Object MapRow(SqliteDataReader reader) => new()
     {
         Object_id = reader.GetInt32(0),
@@ -31,6 +35,7 @@ public class Object_Table : IObject
         Estimated_value = reader.GetInt32(5)
     };
 
+    // Собирает SQL-параметры из свойств объекта страхования; для UPDATE дополнительно добавляется @id
     private static List<SqliteParameter> BuildParameters(Object item, int? id = null)
     {
         var parameters = new List<SqliteParameter>
@@ -50,15 +55,18 @@ public class Object_Table : IObject
         return parameters;
     }
 
+    // Возвращает все объекты страхования, отсортированные по ID
     public List<Object> Get() =>
         DAO.Instance.GetList($"SELECT {SelectColumns} FROM Object ORDER BY Object_id", MapRow);
 
+    // Возвращает объект страхования по ID или null, если запись не найдена
     public Object? Get(int id) =>
         DAO.Instance.GetObject(
             $"SELECT {SelectColumns} FROM Object WHERE Object_id = @id",
             MapRow,
             [new SqliteParameter("@id", id)]);
 
+    // Добавляет новый объект страхования и записывает присвоенный БД ID обратно в item.Object_id
     public void Post(Object item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -77,6 +85,7 @@ public class Object_Table : IObject
         }
     }
 
+    // Полностью обновляет данные объекта страхования с указанным ID
     public void Put(int id, Object item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -94,11 +103,13 @@ public class Object_Table : IObject
             BuildParameters(item, id));
     }
 
+    // Удаляет объект страхования по ID (при наличии договоров сработает ON DELETE RESTRICT)
     public void Delete(int id) =>
         DAO.Instance.ExecuteCommand(
             "DELETE FROM Object WHERE Object_id = @id",
             [new SqliteParameter("@id", id)]);
 
+    // Ищет объект по идентификатору (VIN, госномер, кадастровый номер); при пустой строке возвращает null
     public Object? GetByIdentifier(string identifier)
     {
         if (string.IsNullOrWhiteSpace(identifier))
@@ -106,10 +117,12 @@ public class Object_Table : IObject
             return null;
         }
 
+        // Сравнение в памяти через OrdinalIgnoreCase корректно работает с кириллицей (например, в госномерах)
         return Get()
             .FirstOrDefault(o => string.Equals(o.Identifier, identifier, StringComparison.OrdinalIgnoreCase));
     }
 
+    // Выбирает все объекты страхования указанной категории, отсортированные по Object_id
     public List<Object> GetByTypeId(int typeOfObjectId) =>
         DAO.Instance.GetList(
             $"SELECT {SelectColumns} FROM Object WHERE Type_of_object_id = @typeId ORDER BY Object_id",
