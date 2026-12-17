@@ -3,6 +3,7 @@ using MyRestAPI.Common.DB.IDBUnits;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<IDatabase>(DAO.Instance);
 
@@ -14,5 +15,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.MapControllers();
 
 app.Run();
