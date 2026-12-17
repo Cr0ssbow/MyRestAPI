@@ -1,0 +1,15 @@
+{
+  "DBType": "SQLite",
+  "DBConfig": {
+    "SQLite": {
+      "FilePath": "insurance.db"
+    },
+    "MariaDB": {
+      "IpAddress": "localhost",
+      "Port": 3306,
+      "Database": "insurance_company",
+      "UserName": "root",
+      "Password": ""
+    }
+  }
+}

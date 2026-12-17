@@ -29,12 +29,16 @@ class DAO
         }
     }
 
-    // Путь к файлу БД берётся из config.Database целиком.
+    // Путь к файлу БД берётся из config.FilePath (с запасным вариантом config.Database).
     private DAO(DBConfig config)
     {
+        string dataSource = !string.IsNullOrWhiteSpace(config.FilePath)
+            ? config.FilePath
+            : config.Database ?? string.Empty;
+
         var connectionBuilder = new SqliteConnectionStringBuilder
         {
-            DataSource = config.Database ?? string.Empty,
+            DataSource = dataSource,
             Mode = SqliteOpenMode.ReadWriteCreate,
             ForeignKeys = true
         };

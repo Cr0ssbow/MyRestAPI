@@ -31,14 +31,24 @@ class DAO
     // Собирает строку подключения из настроек. База данных уже должна существовать.
     private DAO(DBConfig config)
     {
+        if (config.Port.HasValue && (config.Port.Value < 1 || config.Port.Value > 65535))
+        {
+            throw new ArgumentOutOfRangeException(nameof(config), $"Некорректный порт MariaDB: {config.Port.Value}. Допустимый диапазон: 1–65535.");
+        }
+
         var connectionBuilder = new MySqlConnectionStringBuilder
         {
-            Server = config.IpAdress,
+            Server = config.IpAddress,
             Database = config.Database,
             UserID = config.UserName,
             Password = config.Password,
             CharacterSet = "utf8mb4"
         };
+
+        if (config.Port.HasValue)
+        {
+            connectionBuilder.Port = (uint)config.Port.Value;
+        }
 
         connectionString = connectionBuilder.ConnectionString;
     }
