@@ -26,18 +26,21 @@ public class Client_Table : IClient
         "ClientId, FullName, PassportSeries, PassportNumber, BirthDate, PhoneNumber, Address, Email";
 
     // Преобразует текущую строку результата запроса в доменный объект Client
-    private static Client MapRow(MySqlDataReader reader) => new()
+    private static Client MapRow(MySqlDataReader reader)
     {
-        ClientId = reader.GetInt32(0),
-        FullName = reader.GetString(1),
-        PassportSeries = reader.GetString(2),
-        PassportNumber = reader.GetString(3),
-        BirthDate = reader.GetDateOnly(4),
-        PhoneNumber = reader.GetString(5),
-        Address = reader.GetString(6),
-        // Необязательное поле: NULL в БД преобразуем в null в модели
-        Email = reader.IsDBNull(7) ? null : reader.GetString(7)
-    };
+        return new Client
+        {
+            ClientId = reader.GetInt32(0),
+            FullName = reader.GetString(1),
+            PassportSeries = reader.GetString(2),
+            PassportNumber = reader.GetString(3),
+            BirthDate = reader.GetDateOnly(4),
+            PhoneNumber = reader.GetString(5),
+            Address = reader.GetString(6),
+            // Необязательное поле: NULL в БД преобразуем в null в модели
+            Email = reader.IsDBNull(7) ? null : reader.GetString(7)
+        };
+    }
 
     // Собирает SQL-параметры из свойств клиента; для UPDATE дополнительно добавляется @id
     private static List<MySqlParameter> BuildParameters(Client item, int? id = null)
@@ -63,15 +66,19 @@ public class Client_Table : IClient
     }
 
     // Возвращает всех клиентов, отсортированных по ID
-    public List<Client> Get() =>
-        DAO.Instance.GetList($"SELECT {SelectColumns} FROM Client ORDER BY ClientId", MapRow);
+    public List<Client> Get()
+    {
+        return DAO.Instance.GetList($"SELECT {SelectColumns} FROM Client ORDER BY ClientId", MapRow);
+    }
 
     // Возвращает клиента по ID или null, если запись не найдена
-    public Client? Get(int id) =>
-        DAO.Instance.GetObject(
+    public Client? Get(int id)
+    {
+        return DAO.Instance.GetObject(
             $"SELECT {SelectColumns} FROM Client WHERE ClientId = @id",
             MapRow,
             [new MySqlParameter("@id", id)]);
+    }
 
     // Добавляет нового клиента и записывает присвоенный БД ID обратно в item.ClientId
     public void Post(Client item)
@@ -113,10 +120,12 @@ public class Client_Table : IClient
     }
 
     // Удаляет клиента по ID (при наличии связанных договоров сработает ON DELETE RESTRICT)
-    public void Delete(int id) =>
+    public void Delete(int id)
+    {
         DAO.Instance.ExecuteCommand(
             "DELETE FROM Client WHERE ClientId = @id",
             [new MySqlParameter("@id", id)]);
+    }
 
     // Ищет клиента по серии и номеру паспорта; при пустых аргументах возвращает null без запроса к БД
     public Client? GetByPassport(string series, string number)

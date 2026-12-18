@@ -22,14 +22,17 @@ public class Manager_Table : IManager
     private const string SelectColumns = "Manager_id, Full_Manager_Name, Post, Phone_number, Email";
 
     // Преобразует текущую строку результата запроса в доменный объект Manager
-    private static Manager MapRow(SqliteDataReader reader) => new()
+    private static Manager MapRow(SqliteDataReader reader)
     {
-        Manager_id = reader.GetInt32(0),
-        Full_Manager_Name = reader.GetString(1),
-        Post = reader.GetString(2),
-        Phone_number = reader.GetString(3),
-        Email = reader.GetString(4)
-    };
+        return new Manager
+        {
+            Manager_id = reader.GetInt32(0),
+            Full_Manager_Name = reader.GetString(1),
+            Post = reader.GetString(2),
+            Phone_number = reader.GetString(3),
+            Email = reader.GetString(4)
+        };
+    }
 
     // Собирает SQL-параметры из свойств менеджера; для UPDATE дополнительно добавляется @id
     private static List<SqliteParameter> BuildParameters(Manager item, int? id = null)
@@ -51,15 +54,19 @@ public class Manager_Table : IManager
     }
 
     // Возвращает всех менеджеров, отсортированных по ID
-    public List<Manager> Get() =>
-        DAO.Instance.GetList($"SELECT {SelectColumns} FROM Manager ORDER BY Manager_id", MapRow);
+    public List<Manager> Get()
+    {
+        return DAO.Instance.GetList($"SELECT {SelectColumns} FROM Manager ORDER BY Manager_id", MapRow);
+    }
 
     // Возвращает менеджера по ID или null, если запись не найдена
-    public Manager? Get(int id) =>
-        DAO.Instance.GetObject(
+    public Manager? Get(int id)
+    {
+        return DAO.Instance.GetObject(
             $"SELECT {SelectColumns} FROM Manager WHERE Manager_id = @id",
             MapRow,
             [new SqliteParameter("@id", id)]);
+    }
 
     // Добавляет нового менеджера и записывает присвоенный БД ID обратно в item.Manager_id
     public void Post(Manager item)
@@ -98,10 +105,12 @@ public class Manager_Table : IManager
     }
 
     // Удаляет менеджера по ID (при наличии связанных договоров сработает ON DELETE RESTRICT)
-    public void Delete(int id) =>
+    public void Delete(int id)
+    {
         DAO.Instance.ExecuteCommand(
             "DELETE FROM Manager WHERE Manager_id = @id",
             [new SqliteParameter("@id", id)]);
+    }
 
     // Ищет менеджера по email (без учёта регистра для ASCII через COLLATE NOCASE); при пустой строке возвращает null
     public Manager? GetByEmail(string email)

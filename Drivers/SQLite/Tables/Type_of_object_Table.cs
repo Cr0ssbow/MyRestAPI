@@ -19,22 +19,29 @@ public class Type_of_object_Table : IType_of_object
     private const string SelectColumns = "Type_of_object_id, Type";
 
     // Преобразует текущую строку результата запроса в доменный объект Type_of_object
-    private static Type_of_object MapRow(SqliteDataReader reader) => new()
+    private static Type_of_object MapRow(SqliteDataReader reader)
     {
-        Type_of_object_id = reader.GetInt32(0),
-        Type = reader.GetString(1)
-    };
+        return new Type_of_object
+        {
+            Type_of_object_id = reader.GetInt32(0),
+            Type = reader.GetString(1)
+        };
+    }
 
     // Возвращает все категории объектов страхования, отсортированные по ID
-    public List<Type_of_object> Get() =>
-        DAO.Instance.GetList($"SELECT {SelectColumns} FROM Type_of_object ORDER BY Type_of_object_id", MapRow);
+    public List<Type_of_object> Get()
+    {
+        return DAO.Instance.GetList($"SELECT {SelectColumns} FROM Type_of_object ORDER BY Type_of_object_id", MapRow);
+    }
 
     // Возвращает категорию объекта по ID или null, если запись не найдена
-    public Type_of_object? Get(int id) =>
-        DAO.Instance.GetObject(
+    public Type_of_object? Get(int id)
+    {
+        return DAO.Instance.GetObject(
             $"SELECT {SelectColumns} FROM Type_of_object WHERE Type_of_object_id = @id",
             MapRow,
             [new SqliteParameter("@id", id)]);
+    }
 
     // Добавляет новую категорию объекта и записывает присвоенный БД ID обратно в item.Type_of_object_id
     public void Post(Type_of_object item)
@@ -65,8 +72,10 @@ public class Type_of_object_Table : IType_of_object
     }
 
     // Удаляет категорию объекта по ID (при наличии связанных объектов сработает ON DELETE RESTRICT)
-    public void Delete(int id) =>
+    public void Delete(int id)
+    {
         DAO.Instance.ExecuteCommand(
             "DELETE FROM Type_of_object WHERE Type_of_object_id = @id",
             [new SqliteParameter("@id", id)]);
+    }
 }

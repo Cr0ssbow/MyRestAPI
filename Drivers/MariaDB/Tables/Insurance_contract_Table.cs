@@ -38,21 +38,24 @@ public class Insurance_contract_Table : IInsurance_contract
         "Contract_id, Client_id, Type_id, Object_id, Manager_id, Date_of_conclusion, Start_contract_date, End_contract_date, Policy_cost, Coverage_amount, Status";
 
     // Преобразует текущую строку результата запроса в доменный объект Insurance_contract
-    private static Insurance_contract MapRow(MySqlDataReader reader) => new()
+    private static Insurance_contract MapRow(MySqlDataReader reader)
     {
-        Contract_id = reader.GetInt32(0),
-        Client_id = reader.GetInt32(1),
-        Type_id = reader.GetInt32(2),
-        Object_id = reader.GetInt32(3),
-        Manager_id = reader.GetInt32(4),
-        // Порядок присваивания важен для проверок в сеттерах дат
-        Date_of_conclusion = reader.GetDateTime(5),
-        Start_contract_date = reader.GetDateTime(6),
-        End_contract_date = reader.GetDateTime(7),
-        Policy_cost = reader.GetInt32(8),
-        Coverage_amount = reader.GetInt32(9),
-        Status = reader.GetString(10)
-    };
+        return new Insurance_contract
+        {
+            Contract_id = reader.GetInt32(0),
+            Client_id = reader.GetInt32(1),
+            Type_id = reader.GetInt32(2),
+            Object_id = reader.GetInt32(3),
+            Manager_id = reader.GetInt32(4),
+            // Порядок присваивания важен для проверок в сеттерах дат
+            Date_of_conclusion = reader.GetDateTime(5),
+            Start_contract_date = reader.GetDateTime(6),
+            End_contract_date = reader.GetDateTime(7),
+            Policy_cost = reader.GetInt32(8),
+            Coverage_amount = reader.GetInt32(9),
+            Status = reader.GetString(10)
+        };
+    }
 
     // Собирает SQL-параметры из свойств договора; для UPDATE дополнительно добавляется @id
     private static List<MySqlParameter> BuildParameters(Insurance_contract item, int? id = null)
@@ -80,15 +83,19 @@ public class Insurance_contract_Table : IInsurance_contract
     }
 
     // Возвращает все страховые договоры, отсортированные по ID
-    public List<Insurance_contract> Get() =>
-        DAO.Instance.GetList($"SELECT {SelectColumns} FROM Insurance_contract ORDER BY Contract_id", MapRow);
+    public List<Insurance_contract> Get()
+    {
+        return DAO.Instance.GetList($"SELECT {SelectColumns} FROM Insurance_contract ORDER BY Contract_id", MapRow);
+    }
 
     // Возвращает страховой договор по ID или null, если запись не найдена
-    public Insurance_contract? Get(int id) =>
-        DAO.Instance.GetObject(
+    public Insurance_contract? Get(int id)
+    {
+        return DAO.Instance.GetObject(
             $"SELECT {SelectColumns} FROM Insurance_contract WHERE Contract_id = @id",
             MapRow,
             [new MySqlParameter("@id", id)]);
+    }
 
     // Добавляет новый страховой договор и записывает присвоенный БД ID обратно в item.Contract_id
     public void Post(Insurance_contract item)
@@ -139,24 +146,30 @@ public class Insurance_contract_Table : IInsurance_contract
     }
 
     // Удаляет страховой договор по ID
-    public void Delete(int id) =>
+    public void Delete(int id)
+    {
         DAO.Instance.ExecuteCommand(
             "DELETE FROM Insurance_contract WHERE Contract_id = @id",
             [new MySqlParameter("@id", id)]);
+    }
 
     // Возвращает все договоры указанного клиента, отсортированные по Contract_id
-    public List<Insurance_contract> GetByClientId(int clientId) =>
-        DAO.Instance.GetList(
+    public List<Insurance_contract> GetByClientId(int clientId)
+    {
+        return DAO.Instance.GetList(
             $"SELECT {SelectColumns} FROM Insurance_contract WHERE Client_id = @clientId ORDER BY Contract_id",
             MapRow,
             [new MySqlParameter("@clientId", clientId)]);
+    }
 
     // Возвращает все договоры, оформленные указанным менеджером, с сортировкой по Contract_id
-    public List<Insurance_contract> GetByManagerId(int managerId) =>
-        DAO.Instance.GetList(
+    public List<Insurance_contract> GetByManagerId(int managerId)
+    {
+        return DAO.Instance.GetList(
             $"SELECT {SelectColumns} FROM Insurance_contract WHERE Manager_id = @managerId ORDER BY Contract_id",
             MapRow,
             [new MySqlParameter("@managerId", managerId)]);
+    }
 
     // Фильтрует договоры по статусу; при пустой строке возвращает пустой список без запроса к БД
     public List<Insurance_contract> GetByStatus(string status)
@@ -173,21 +186,27 @@ public class Insurance_contract_Table : IInsurance_contract
     }
 
     // Точечно обновляет статус договора без перезаписи остальных полей (валидация статуса выполняется на уровне модели/API)
-    public void UpdateStatus(int id, string newStatus) =>
+    public void UpdateStatus(int id, string newStatus)
+    {
         DAO.Instance.ExecuteCommand(
             "UPDATE Insurance_contract SET Status = @status WHERE Contract_id = @id",
             [
                 new MySqlParameter("@status", newStatus),
                 new MySqlParameter("@id", id)
             ]);
+    }
 
     // Выбирает договоры по дате заключения в интервале [from; toExclusive) с опциональными фильтрами по менеджеру и статусу
-    public List<Insurance_contract> GetByConclusionDateRange(DateTime from, DateTime toExclusive, int? managerId = null, string? status = null) =>
-        QueryByDateRange("Date_of_conclusion", from, toExclusive, managerId, status);
+    public List<Insurance_contract> GetByConclusionDateRange(DateTime from, DateTime toExclusive, int? managerId = null, string? status = null)
+    {
+        return QueryByDateRange("Date_of_conclusion", from, toExclusive, managerId, status);
+    }
 
     // Выбирает договоры по дате окончания в интервале [from; toExclusive) с опциональным фильтром по статусу
-    public List<Insurance_contract> GetByEndDateRange(DateTime from, DateTime toExclusive, string? status = null) =>
-        QueryByDateRange("End_contract_date", from, toExclusive, status: status);
+    public List<Insurance_contract> GetByEndDateRange(DateTime from, DateTime toExclusive, string? status = null)
+    {
+        return QueryByDateRange("End_contract_date", from, toExclusive, status: status);
+    }
 
     // Общий запрос выборки по полуоткрытому диапазону дат [from; toExclusive) для указанного столбца
     // Параметр dateColumn передаётся только из внутренних методов класса

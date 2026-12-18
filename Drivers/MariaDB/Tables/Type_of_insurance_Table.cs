@@ -22,14 +22,17 @@ public class Type_of_insurance_Table : IType_of_insurance
     private const string SelectColumns = "Type_id, Name, Description, Price, Insurance_month";
 
     // Преобразует текущую строку результата запроса в доменный объект Type_of_insurance
-    private static Type_of_insurance MapRow(MySqlDataReader reader) => new()
+    private static Type_of_insurance MapRow(MySqlDataReader reader)
     {
-        Type_id = reader.GetInt32(0),
-        Name = reader.GetString(1),
-        Description = reader.GetString(2),
-        Price = reader.GetDecimal(3),
-        Insurance_month = reader.GetInt32(4)
-    };
+        return new Type_of_insurance
+        {
+            Type_id = reader.GetInt32(0),
+            Name = reader.GetString(1),
+            Description = reader.GetString(2),
+            Price = reader.GetDecimal(3),
+            Insurance_month = reader.GetInt32(4)
+        };
+    }
 
     // Собирает SQL-параметры из свойств тарифа; для UPDATE дополнительно добавляется @id
     private static List<MySqlParameter> BuildParameters(Type_of_insurance item, int? id = null)
@@ -51,15 +54,19 @@ public class Type_of_insurance_Table : IType_of_insurance
     }
 
     // Возвращает все виды страхования, отсортированные по ID
-    public List<Type_of_insurance> Get() =>
-        DAO.Instance.GetList($"SELECT {SelectColumns} FROM Type_of_insurance ORDER BY Type_id", MapRow);
+    public List<Type_of_insurance> Get()
+    {
+        return DAO.Instance.GetList($"SELECT {SelectColumns} FROM Type_of_insurance ORDER BY Type_id", MapRow);
+    }
 
     // Возвращает вид страхования по ID или null, если запись не найдена
-    public Type_of_insurance? Get(int id) =>
-        DAO.Instance.GetObject(
+    public Type_of_insurance? Get(int id)
+    {
+        return DAO.Instance.GetObject(
             $"SELECT {SelectColumns} FROM Type_of_insurance WHERE Type_id = @id",
             MapRow,
             [new MySqlParameter("@id", id)]);
+    }
 
     // Добавляет новый вид страхования и записывает присвоенный БД ID обратно в item.Type_id
     public void Post(Type_of_insurance item)
@@ -98,8 +105,10 @@ public class Type_of_insurance_Table : IType_of_insurance
     }
 
     // Удаляет вид страхования по ID (при наличии договоров сработает ON DELETE RESTRICT)
-    public void Delete(int id) =>
+    public void Delete(int id)
+    {
         DAO.Instance.ExecuteCommand(
             "DELETE FROM Type_of_insurance WHERE Type_id = @id",
             [new MySqlParameter("@id", id)]);
+    }
 }
